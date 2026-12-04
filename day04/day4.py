@@ -36,7 +36,7 @@ def backtrack(line, letters):
     Fill the first ?, then call backtrack again on what's left. When there
     are no ? left, measure the line with shortest_repeat.
 
-        backtrack("ab?b", ["a", "b"])
+        backtrack("ab?b", {"a", "b"})
           ? = a  ->  abab  ->  "ab"
           ? = b  ->  abbb  ->  "abbb"
           shortest is "ab"
@@ -58,7 +58,8 @@ def shortest_instruction(line):
 
     A line of only ? has no letters, so it stays "?" (length 1).
     """
-    letters = sorted(set(line) - {"?"})
+    letters = set(line)
+    letters.discard("?")
     if len(letters) == 0:
         return "?"
     return backtrack(line, letters)
