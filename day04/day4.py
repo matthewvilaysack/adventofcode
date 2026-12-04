@@ -58,8 +58,10 @@ def shortest_instruction(line):
 
     A line of only ? has no letters, so it stays "?" (length 1).
     """
-    letters = set(line)
-    letters.discard("?")
+    letters = set()
+    for ch in line:
+        if ch != "?":
+            letters.add(ch)
     if len(letters) == 0:
         return "?"
     return backtrack(line, letters)
