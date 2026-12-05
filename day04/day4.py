@@ -2,8 +2,6 @@
 # Day 4 Solution Written by Matthew Vilaysack
 # 12/04/2026
 
-from pathlib import Path
-
 
 def shortest_instr(line):
     # Try each period length; the line is valid if every char matches the one a period back
@@ -44,7 +42,7 @@ def generate_shortest_instruction(line):
 
 
 def solve():
-    with open(Path(__file__).parent / "input.txt") as f:
+    with open("input.txt") as f:
         lines = f.read().strip().splitlines()
 
     return sum(generate_shortest_instruction(line) for line in lines)
