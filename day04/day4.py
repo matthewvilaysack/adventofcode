@@ -1,82 +1,53 @@
 # Advent of code 2026
 # Day 4 Solution Written by Matthew Vilaysack
 # 12/04/2026
-#
-# Each line is a short instruction written over and over, with some letters
-# smudged into ?. Find the shortest instruction that could have made each line.
-#
-#   abcabcab  ->  abc   (abc, abc, then ab where the line got cut off)
-#   ab?b      ->  ab    (the ? must have been an a)
+
+from pathlib import Path
 
 
-def shortest_repeat(line):
-    """Shortest start of the line that, repeated, rebuilds the whole line.
-
-    Try lengths 1, 2, 3... For each one, check every letter matches the
-    letter `length` spots before it.
-
-        shortest_repeat("abcabcab")
-          length 1: b != a, no
-          length 2: c != a, no
-          length 3: every letter matches the one 3 back, so "abc"
-    """
-    for length in range(1, len(line) + 1):
-        works = True
-        for i in range(length, len(line)):
-            if line[i] != line[i - length]:
-                works = False
+def shortest_instr(line):
+    # Try each period length; the line is valid if every char matches the one a period back
+    for period in range(1, len(line) + 1):
+        valid = True
+        for i in range(period, len(line)):
+            if line[i] != line[i - period]:
+                valid = False
                 break
-        if works:
-            return line[:length]
+        if valid:
+            return line[:period]
 
 
 def backtrack(line, letters):
-    """Try every letter in every ? and return the shortest instruction.
-
-    Fill the first ?, then call backtrack again on what's left. When there
-    are no ? left, measure the line with shortest_repeat.
-
-        backtrack("ab?b", {"a", "b"})
-          ? = a  ->  abab  ->  "ab"
-          ? = b  ->  abbb  ->  "abbb"
-          shortest is "ab"
-    """
+    # Base case: no '?' left, so measure the repeating instruction
     if "?" not in line:
-        return shortest_repeat(line)
+        return shortest_instr(line)
 
-    best = None
+    # Fill the first '?' with every candidate letter and keep the shortest result
+    shortest = None
     for ch in letters:
-        filled = line.replace("?", ch, 1)
-        answer = backtrack(filled, letters)
-        if best is None or len(answer) < len(best):
-            best = answer
-    return best
+        sofar = line.replace("?", ch, 1)
+        candidate = backtrack(sofar, letters)
+        if shortest is None or len(candidate) < len(shortest):
+            shortest = candidate
+
+    return shortest
 
 
-def shortest_instruction(line):
-    """The letters a ? could be are the letters already in the line.
+def generate_shortest_instruction(line):
+    letters = {ch for ch in line if ch != "?"}
 
-    A line of only ? has no letters, so it stays "?" (length 1).
-    """
-    letters = set()
-    for ch in line:
-        if ch != "?":
-            letters.add(ch)
-    if len(letters) == 0:
-        return "?"
-    return backtrack(line, letters)
+    # A line of only '?' repeats a single character
+    if not letters:
+        return 1
+
+    return len(backtrack(line, letters))
 
 
 def solve():
-    with open("input.txt", "r") as f:
+    with open(Path(__file__).parent / "input.txt") as f:
         lines = f.read().strip().splitlines()
 
-    total = 0
-    for line in lines:
-        instruction = shortest_instruction(line)
-        print(f"{line} -> {instruction}")
-        total += len(instruction)
-    return total
+    return sum(generate_shortest_instruction(line) for line in lines)
 
 
 print(solve())
